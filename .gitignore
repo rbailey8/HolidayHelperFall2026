@@ -1,0 +1,10 @@
+# Secrets: NEVER commit your API key
+.env
+
+# Personal chat logs and gift lists
+chats.json
+gifts.json
+
+# Python
+__pycache__/
+.venv/

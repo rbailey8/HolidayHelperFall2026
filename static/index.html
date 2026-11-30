@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --snow: #F5F7FA;
+    --paper: #FFFFFF;
+    --ink: #1B2A41;
+    --muted: #55657C;
+    --mist: #DCE3EC;
+    --ribbon: #C8102E;
+    --ribbon-dark: #A00D25;
+    --pine: #17543F;
+    --gold: #F6C453;
+    --gold-soft: #FBE2A0;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--snow);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100dvh;
+  }
+  button, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  /* ------------------------------------------------------------ header */
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--mist);
+    background: var(--paper);
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+  .brand svg { width: 2rem; height: 2rem; flex: none; }
+  .brand-name { font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1; }
+  .brand-sub { color: var(--muted); font-size: 0.9rem; }
+  .who { display: flex; align-items: center; gap: 0.75rem; font-size: 0.95rem; min-width: 0; }
+  .who-name { font-weight: 700; display: inline-block; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  .link-btn { background: none; border: 0; padding: 0.25rem; color: var(--muted); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+  .link-btn:hover { color: var(--ink); }
+  .list-toggle {
+    display: none; align-items: center; gap: 0.4rem;
+    background: var(--gold); border: 0; border-radius: 999px;
+    padding: 0.4rem 0.9rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+
+  /* ------------------------------------------------------------ layout */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 2rem;
+    max-width: 70rem; width: 100%;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    min-height: 0;
+  }
+  .chat { display: flex; flex-direction: column; min-height: 0; padding-bottom: 1rem; }
+
+  /* -------------------------------------------------------------- chat */
+  .log {
+    flex: 1; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 0.75rem;
+    padding: 1.25rem 0.25rem 0.5rem;
+    scroll-behavior: smooth;
+  }
+  .msg { max-width: min(36rem, 88%); padding: 0.65rem 0.95rem; border-radius: 1rem; overflow-wrap: anywhere; }
+  .msg p { margin: 0; }
+  .msg p + p, .msg ul, .msg ol { margin-top: 0.5rem; }
+  .msg ul, .msg ol { margin-bottom: 0; padding-left: 1.3rem; }
+  .msg-bot { align-self: flex-start; background: var(--paper); border: 1px solid var(--mist); border-top-left-radius: 0.25rem; }
+  .msg-user { align-self: flex-end; background: var(--ribbon); color: #fff; border-top-right-radius: 0.25rem; white-space: pre-wrap; }
+  .notice {
+    align-self: stretch; border-left: 4px solid var(--ribbon); background: #FDECEF;
+    padding: 0.6rem 0.9rem; border-radius: 0 0.5rem 0.5rem 0; font-size: 0.97rem;
+  }
+  .typing { display: inline-flex; gap: 0.3rem; padding: 0.85rem 1rem; }
+  .typing i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--muted); animation: bob 1s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: 0.15s; }
+  .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bob { 0%, 80%, 100% { transform: translateY(0); opacity: 0.45; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+  .starters { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.25rem 0.75rem; }
+  .starters button {
+    background: var(--paper); border: 1.5px solid var(--ink); border-radius: 999px;
+    padding: 0.35rem 0.9rem; cursor: pointer;
+  }
+  .starters button:hover { background: var(--gold-soft); }
+
+  .composer { display: flex; gap: 0.6rem; align-items: flex-end; }
+  .composer textarea {
+    flex: 1; resize: none; max-height: 9rem;
+    border: 1.5px solid var(--ink); border-radius: 0.9rem; background: var(--paper);
+    padding: 0.65rem 0.9rem;
+  }
+  .composer textarea::placeholder { color: var(--muted); }
+  .send {
+    background: var(--ink); color: #fff; border: 0; border-radius: 0.9rem;
+    padding: 0.7rem 1.3rem; font-weight: 700; cursor: pointer;
+  }
+  .send:hover { background: #0F1A2B; }
+  .send:disabled, .composer textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* ---------------------------------------------------- the gift tag */
+  .tag-wrap { padding-top: 1.5rem; min-height: 0; }
+  .tag {
+    position: sticky; top: 1.5rem;
+    background: var(--gold);
+    border-radius: 0.6rem 0.6rem 1.1rem 1.1rem;
+    padding: 2.6rem 1.25rem 1.25rem;
+    transform: rotate(1.2deg); transform-origin: 50% 0;
+    box-shadow: 0 10px 18px -12px rgba(27, 42, 65, 0.55);
+    max-height: calc(100dvh - 7rem); overflow-y: auto;
+  }
+  .tag::before { /* the punched hole */
+    content: ""; position: absolute; top: 0.8rem; left: 50%; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem;
+    border-radius: 50%; background: var(--snow); box-shadow: inset 0 0 0 2px rgba(27, 42, 65, 0.35);
+  }
+  .tag::after { /* the string */
+    content: ""; position: absolute; top: -1.4rem; left: 50%; width: 3px; height: 2.4rem; margin-left: -1.5px;
+    background: var(--ribbon); border-radius: 2px;
+  }
+  .tag-close { display: none; position: absolute; top: 0.55rem; right: 0.8rem; color: var(--ink); }
+  .tag-title { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; margin: 0 0 0.9rem; }
+  .gifts { list-style: none; margin: 0; padding: 0; }
+  .gift { padding: 0.65rem 0.4rem; border-top: 2px dashed rgba(27, 42, 65, 0.4); }
+  .gift:first-child { border-top: 0; padding-top: 0; }
+  .gift-for { font-weight: 700; }
+  .gift-row { display: flex; justify-content: space-between; gap: 0.75rem; }
+  .gift-price { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .gift a { color: var(--ink); font-size: 0.93rem; }
+  .gift.fresh { animation: pop 1.6s ease-out; }
+  @keyframes pop { 0% { background: #fff; } 100% { background: transparent; } }
+  .empty { margin: 0; }
+  .total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 0.9rem; padding-top: 0.7rem; border-top: 3px double var(--ink);
+    font-family: var(--display); font-weight: 800; font-size: 1.35rem;
+  }
+  .total span:last-child { font-variant-numeric: tabular-nums; color: var(--pine); }
+
+  /* Bonus tools off: no gift list, so the chat gets the whole page */
+  .no-tools .tag-wrap, .no-tools .list-toggle { display: none !important; }
+  .no-tools .layout { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
+
+  /* -------------------------------------------------------- name dialog */
+  dialog {
+    border: 0; border-radius: 1.1rem; padding: 1.75rem; max-width: 24rem; width: calc(100% - 2.5rem);
+    background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(27, 42, 65, 0.6);
+  }
+  dialog::backdrop { background: rgba(27, 42, 65, 0.55); }
+  dialog h2 { font-family: var(--display); font-weight: 800; font-size: 1.7rem; margin: 0 0 0.4rem; line-height: 1.1; }
+  dialog p { margin: 0 0 1rem; color: var(--muted); }
+  dialog label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+  dialog input { width: 100%; border: 1.5px solid var(--ink); border-radius: 0.7rem; padding: 0.6rem 0.8rem; margin-bottom: 0.4rem; }
+  .hint { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+  dialog .send { width: 100%; background: var(--ribbon); }
+  dialog .send:hover { background: var(--ribbon-dark); }
+
+  /* ------------------------------------------------------------- phones */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 0.9rem; }
+    .list-toggle { display: inline-flex; }
+    .brand-sub, .who-prefix { display: none; }
+    .top { flex-wrap: wrap; row-gap: 0.4rem; padding: 0.6rem 0.9rem; }
+    .who { width: 100%; justify-content: space-between; gap: 0.5rem; }
+    .tag-close { display: inline-block; }
+    .tag-wrap {
+      display: none; position: fixed; inset: auto 0 0 0; z-index: 5;
+      padding: 0 0.9rem 0.9rem; background: linear-gradient(to top, rgba(27,42,65,0.35), transparent);
+    }
+    .tag-wrap.open { display: block; padding-top: 2.5rem; }
+    .tag { position: relative; top: 0; transform: none; max-height: 60dvh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typing i, .gift.fresh { animation: none; }
+    .log { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="4" y="13" width="24" height="15" rx="2" fill="#C8102E"/>
+        <rect x="2" y="9" width="28" height="6" rx="2" fill="#A00D25"/>
+        <rect x="14" y="9" width="4" height="19" fill="#F6C453"/>
+        <path d="M16 9c-5-1-8-5-5-6 3-1 5 2 5 6zm0 0c5-1 8-5 5-6-3-1-5 2-5 6z" fill="#F6C453"/>
+      </svg>
+      <span><span class="brand-name">Holiday Helper</span> <span class="brand-sub">gifts that fit your budget</span></span>
+    </h1>
+    <div class="who">
+      <button class="list-toggle" id="listToggle" type="button" aria-expanded="false" aria-controls="tagWrap">
+        Gift list <span id="count">0</span>
+      </button>
+      <span><span class="who-prefix">Shopping as </span><span class="who-name" id="whoName"></span></span>
+      <button class="link-btn" id="switchUser" type="button">Switch user</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-label="Chat with Holiday Helper">
+      <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="starters" id="starters">
+        <button type="button">A gift for my mom who loves cooking and traveling, $50 budget</button>
+        <button type="button">Ideas for my little brother, $20 budget</button>
+        <button type="button">A thoughtful gift for a teacher, $15 budget</button>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" maxlength="1000" aria-label="Message to Holiday Helper" placeholder="Who are you shopping for?"></textarea>
+        <button class="send" id="send" type="submit">Send</button>
+      </form>
+    </section>
+
+    <div class="tag-wrap" id="tagWrap">
+      <aside class="tag" aria-label="Your gift list">
+        <button class="link-btn tag-close" id="tagClose" type="button">Close</button>
+        <h2 class="tag-title">Your gift list</h2>
+        <ul class="gifts" id="gifts"></ul>
+        <div class="total" id="total" hidden><span>Total</span><span id="totalAmount">$0.00</span></div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="nameDialog">
+    <form id="nameForm" method="dialog">
+      <h2>Who's shopping?</h2>
+      <p>Holiday Helper saves your chat and gift list under this name, so you can pick up where you left off.</p>
+      <label for="nameInput">Username</label>
+      <input id="nameInput" autocomplete="off" required maxlength="30">
+      <div class="hint">Letters, numbers, dashes, and underscores.</div>
+      <button class="send" type="submit">Start chatting</button>
+    </form>
+  </dialog>
+
+<script>
+  const $ = (sel) => document.querySelector(sel);
+  const log = $("#log"), input = $("#input"), sendBtn = $("#send");
+  let user = null;
+  let giftCount = 0;
+
+  // ---- tiny helpers -------------------------------------------------
+  function cleanName(raw) {
+    return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+  }
+  function esc(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function inline(s) {
+    return esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>");
+  }
+  // Gemini answers in light markdown (bold, bullets). Escape first, then convert.
+  function renderMarkdown(text) {
+    let html = "", list = null;
+    const close = () => { if (list) { html += `</${list}>`; list = null; } };
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      let m;
+      if ((m = line.match(/^[-*•]\s+(.*)/))) {
+        if (list !== "ul") { close(); html += "<ul>"; list = "ul"; }
+        html += `<li>${inline(m[1])}</li>`;
+      } else if ((m = line.match(/^\d+[.)]\s+(.*)/))) {
+        if (list !== "ol") { close(); html += "<ol>"; list = "ol"; }
+        html += `<li>${inline(m[1])}</li>`;
+      } else if (line === "") {
+        close();
+      } else {
+        close(); html += `<p>${inline(line)}</p>`;
+      }
+    }
+    close();
+    return html;
+  }
+  const money = (n) => "$" + Number(n).toFixed(2);
+
+  // ---- drawing the screen -------------------------------------------
+  function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + (role === "user" ? "msg-user" : "msg-bot");
+    if (role === "user") div.textContent = text;
+    else div.innerHTML = renderMarkdown(text);
+    log.appendChild(div);
+    scrollDown();
+  }
+  function addNotice(text) {
+    const div = document.createElement("div");
+    div.className = "notice";
+    div.setAttribute("role", "alert");
+    div.textContent = text;
+    log.appendChild(div);
+    scrollDown();
+  }
+  function showTyping() {
+    const div = document.createElement("div");
+    div.className = "msg msg-bot typing";
+    div.id = "typing";
+    div.setAttribute("aria-label", "Holiday Helper is typing");
+    div.innerHTML = "<i></i><i></i><i></i>";
+    log.appendChild(div);
+    scrollDown();
+  }
+  function hideTyping() { const t = $("#typing"); if (t) t.remove(); }
+
+  function renderGifts(gifts) {
+    const ul = $("#gifts");
+    const items = gifts.items || [];
+    const previous = giftCount;
+    ul.innerHTML = "";
+    if (items.length === 0) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Nothing saved yet. Tell Holiday Helper which idea you like and it lands here.";
+      ul.appendChild(li);
+    }
+    items.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.className = "gift" + (previous && i >= previous ? " fresh" : "");
+      const who = document.createElement("div");
+      who.className = "gift-for";
+      who.textContent = "For " + item.for;
+      const row = document.createElement("div");
+      row.className = "gift-row";
+      const name = document.createElement("span");
+      name.textContent = item.gift;
+      const price = document.createElement("span");
+      price.className = "gift-price";
+      price.textContent = money(item.price);
+      row.append(name, price);
+      const a = document.createElement("a");
+      a.href = item.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "Find on Amazon";
+      li.append(who, row, a);
+      ul.appendChild(li);
+    });
+    giftCount = items.length;
+    $("#count").textContent = items.length;
+    $("#total").hidden = items.length === 0;
+    $("#totalAmount").textContent = money(gifts.total || 0);
+  }
+
+  // ---- talking to the Flask server ----------------------------------
+  async function loadState() {
+    log.innerHTML = "";
+    giftCount = 0;
+    const res = await fetch("/api/state?user=" + encodeURIComponent(user));
+    const data = await res.json();
+    if (!res.ok) { addNotice(data.error || "Couldn't load your saved chat."); return; }
+    document.body.classList.toggle("no-tools", !data.tools);
+    data.messages.forEach((m) => addMessage(m.role, m.content));
+    if (data.messages.length === 0) {
+      addMessage("model", `Hi ${user}! I'm Holiday Helper. Tell me who you're shopping for and your budget, and I'll find thoughtful gift ideas.`);
+    }
+    $("#starters").hidden = data.messages.length > 0;
+    renderGifts(data.gifts);
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text) return;
+    $("#starters").hidden = true;
+    addMessage("user", text);
+    input.value = ""; autoGrow();
+    input.disabled = sendBtn.disabled = true;
+    showTyping();
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, message: text }),
+      });
+      const data = await res.json();
+      hideTyping();
+      if (!res.ok) {
+        addNotice(data.error || "Something went wrong. Try again.");
+      } else {
+        addMessage("model", data.reply);
+        renderGifts(data.gifts);
+      }
+    } catch (err) {
+      hideTyping();
+      addNotice("Can't reach the server. Is `python app.py` still running?");
+    } finally {
+      input.disabled = sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  // ---- wiring things up ---------------------------------------------
+  function autoGrow() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 144) + "px"; }
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#composer").requestSubmit(); }
+  });
+  $("#composer").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+  $("#starters").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") send(e.target.textContent); });
+
+  function setSheet(open) {
+    $("#tagWrap").classList.toggle("open", open);
+    $("#listToggle").setAttribute("aria-expanded", String(open));
+  }
+  $("#listToggle").addEventListener("click", () => setSheet(!$("#tagWrap").classList.contains("open")));
+  $("#tagClose").addEventListener("click", () => setSheet(false));
+
+  const dialog = $("#nameDialog");
+  dialog.addEventListener("cancel", (e) => e.preventDefault()); // a name is required
+  function askName() { $("#nameInput").value = ""; dialog.showModal(); $("#nameInput").focus(); }
+  $("#switchUser").addEventListener("click", askName);
+  $("#nameForm").addEventListener("submit", () => {
+    const name = cleanName($("#nameInput").value);
+    if (!name) return;
+    setUser(name);
+  });
+
+  function setUser(name) {
+    user = name;
+    try { localStorage.setItem("helper-user", name); } catch (e) {}
+    $("#whoName").textContent = name;
+    loadState().then(() => input.focus());
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem("helper-user"); } catch (e) {}
+  if (saved) setUser(saved); else askName();
+</script>
+</body>
+</html>
