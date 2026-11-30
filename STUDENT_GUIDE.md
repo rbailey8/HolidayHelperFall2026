@@ -210,7 +210,7 @@ Open `bot.py` and follow along.
 ### Piece 1: Setup at the top
 ```python
 load_dotenv()
-client = genai.Client()   # made the first time it's needed (inside get_client)
+client = genai.Client()   # connects to Gemini using the key in .env
 ```
 `load_dotenv()` reads your secret key from `.env`. `genai.Client()` creates your connection
 to Google's AI. Think of it as picking up the phone before you call.

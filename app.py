@@ -7,18 +7,17 @@ or even curl. Run it with:  python app.py
   POST /api/chat               -> send a message, get Holiday Helper's reply
 """
 
-import os
 import re
 
 from flask import Flask, jsonify, request, send_from_directory
 
 import bot
 
-app = Flask(__name__, static_folder="static", static_url_path="/static")
+app = Flask(__name__)  # serves files in the static/ folder automatically
 MAX_MESSAGE_CHARS = 1000
 
 
-def clean_user(raw):
+def clean_user(raw: str | None) -> str | None:
     """Usernames become keys in our JSON files, so keep them simple and safe."""
     name = re.sub(r"[^a-z0-9_-]", "", str(raw or "").strip().lower())[:30]
     return name or None
@@ -62,13 +61,8 @@ def chat():
 
     try:
         reply = bot.ask_bot(history, user)
-    except bot.SetupError as err:
-        return jsonify(error=str(err)), 500
-    except Exception as err:  # rate limits, bad key, no internet...
-        text = str(err)
-        if "429" in text or "RESOURCE_EXHAUSTED" in text:
-            return jsonify(error="Gemini's free-tier limit was reached. Wait a minute, then try again."), 429
-        return jsonify(error=f"Gemini request failed: {text}"), 502
+    except Exception as err:  # busy server, free-tier limit, no internet...
+        return jsonify(error=f"Gemini couldn't answer. Wait a minute and try again.\n\n({err})"), 502
 
     history.append({"role": "model", "content": reply})
     bot.save_history(user, history)  # only saved if Gemini answered
@@ -76,7 +70,7 @@ def chat():
 
 
 if __name__ == "__main__":
-    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-        print("No API key found. Copy .env.example to .env and paste your key.")
     print("Holiday Helper is running at http://127.0.0.1:5050")
-    app.run(host="127.0.0.1", port=5050, debug=True)
+    # threaded=False: handle one request at a time, so two requests can never
+    # write to chats.json at the same moment and erase each other's messages.
+    app.run(host="127.0.0.1", port=5050, debug=True, threaded=False)

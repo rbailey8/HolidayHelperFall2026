@@ -18,13 +18,9 @@ python app.py, and refresh the page. The gift list appears.
 
 import json
 import os
-import threading
 from urllib.parse import quote_plus
 
 GIFTS_FILE = "gifts.json"   # { "alice": [ {"for": "Mom", "gift": "...", "price": 20, "link": "..."} ] }
-
-# The web server can handle two requests at once; this keeps file writes from colliding.
-lock = threading.RLock()
 
 # Added to the theme when tools are on, so Holiday Helper knows when to use them.
 TOOL_RULES = """
@@ -32,28 +28,28 @@ When the shopper picks a gift, save it with the add_to_list tool.
 Use show_list to read back their list and total, and remove_from_list to take a gift off."""
 
 
-def _load():
-    with lock:
-        if not os.path.exists(GIFTS_FILE):
-            return {}
-        with open(GIFTS_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+def _load() -> dict:
+    """Read everyone's gift lists, or an empty dict on first run."""
+    if not os.path.exists(GIFTS_FILE):
+        return {}
+    with open(GIFTS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-def _save(data):
-    with lock:
-        with open(GIFTS_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+def _save(data: dict) -> None:
+    """Write everyone's gift lists back to the file."""
+    with open(GIFTS_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
 
 
-def get_gifts(user):
+def get_gifts(user: str) -> dict:
     """One user's gift list plus the total cost."""
     items = _load().get(user, [])
     total = sum(i["price"] for i in items)
     return {"items": items, "total": round(total, 2)}
 
 
-def make_tools(user):
+def make_tools(user: str) -> list:
     """Build the tool functions for ONE user.
 
     Because the functions are created inside make_tools, each one already
@@ -68,17 +64,16 @@ def make_tools(user):
             gift: Short name of the gift, e.g. "herb garden kit".
             price: Estimated price in dollars.
         """
-        with lock:
-            gifts = _load()
-            item = {
-                "for": recipient,
-                "gift": gift,
-                "price": price,
-                # A search link: no Amazon API needed, student sees real listings.
-                "link": "https://www.amazon.com/s?k=" + quote_plus(gift),
-            }
-            gifts.setdefault(user, []).append(item)
-            _save(gifts)
+        gifts = _load()
+        item = {
+            "for": recipient,
+            "gift": gift,
+            "price": price,
+            # A search link: no Amazon API needed, student sees real listings.
+            "link": "https://www.amazon.com/s?k=" + quote_plus(gift),
+        }
+        gifts.setdefault(user, []).append(item)
+        _save(gifts)
         return {"saved": item}
 
     def show_list() -> dict:
@@ -91,12 +86,11 @@ def make_tools(user):
         Args:
             gift: The gift name to remove (matches part of the name).
         """
-        with lock:
-            gifts = _load()
-            items = gifts.get(user, [])
-            kept = [i for i in items if gift.lower() not in i["gift"].lower()]
-            gifts[user] = kept
-            _save(gifts)
+        gifts = _load()
+        items = gifts.get(user, [])
+        kept = [i for i in items if gift.lower() not in i["gift"].lower()]
+        gifts[user] = kept
+        _save(gifts)
         return {"removed": len(items) - len(kept)}
 
     return [add_to_list, show_list, remove_from_list]
